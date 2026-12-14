@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skill Striker 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button id="titleBtn" type="button" onclick="showTitleScreen()">Title Screen</button>
+
+  <div id="menu">
+    <div id="menuCard">
+      <h1>SKILL STRIKER 3D</h1>
+      <div id="modeMenu">
+        <p>Build your player. Win matches. Upgrade your game.</p>
+        <div class="formationChoice">
+          <label for="mainFoot">Main foot</label>
+          <select id="mainFoot">
+            <option value="right">Right foot</option>
+            <option value="left">Left foot</option>
+          </select>
+        </div>
+        <div class="careerSummary">
+          <strong id="mainCareerTokens">0 tokens</strong>
+          <span id="mainCareerRebirth">Rebirths: 0 · Upgrade cap: 5</span>
+        </div>
+        <h2 class="menuSectionTitle">PLAY</h2>
+        <div class="modeGrid">
+          <button onclick="startFreeplay(true)"><strong>FREEPLAY</strong><span>Keeper on</span></button>
+          <button class="secondary" onclick="startFreeplay(false)"><strong>FREEPLAY</strong><span>No keeper</span></button>
+          <button onclick="showFormationSetup()"><strong>11v11 MATCH</strong><span>Earn tokens for your goals, clean sheets, top bins, and wins</span></button>
+        </div>
+        <label class="freeplayUpgradeOption">
+          <input id="freeplayMaxUpgrades" type="checkbox">
+          <span><strong>Max upgrades for Freeplay</strong><small>Temporary for this session; your career save stays unchanged.</small></span>
+        </label>
+        <label class="freeplayUpgradeOption">
+          <input id="freeplayKeepPosition" type="checkbox">
+          <span><strong>No reset on Freeplay goals</strong><small>Keep your position and return the ball to your feet after scoring.</small></span>
+        </label>
+        <div class="menuNav">
+          <button class="secondary" onclick="showSkillsMenu()">Skills &amp; Stars</button>
+          <button onclick="showUpgradeMenu()">Career Upgrades</button>
+        </div>
+      </div>
+      <div id="skillsMenu" hidden>
+        <h2>Skills &amp; Star Progress</h2>
+        <div id="skillStarRating" class="skillStarRating"></div>
+        <p id="skillProgressText"></p>
+        <div class="starPurchaseHeader"><strong id="skillsTokenBalance">0 tokens</strong></div>
+        <div class="starPurchaseList">
+          <div class="starPurchaseCard">
+            <div><strong>Skill unlock stars</strong><small>Spend tokens to unlock more skill moves.</small></div>
+            <button id="buySkillStarButton" onclick="buySkillStar()">BUY STAR</button>
+          </div>
+          <div class="starPurchaseCard">
+            <div><strong>Weak foot</strong><small id="weakFootRating">Weak foot · ☆☆☆☆☆</small><small>Improves curl when shooting with your weaker foot.</small></div>
+            <button id="buyWeakFootStarButton" onclick="buyWeakFootStar()">UPGRADE</button>
+          </div>
+        </div>
+        <div id="skillList" class="skillList"></div>
+        <div class="options">
+          <button class="secondary" onclick="hideSkillsMenu()">Back</button>
+        </div>
+      </div>
+      <div id="upgradeMenu" hidden>
+        <div class="upgradeHeader">
+          <div>
+            <h2>Career Upgrades</h2>
+            <p id="upgradeCompletionText"></p>
+          </div>
+          <div class="upgradeBalance">
+            <strong id="careerTokensSummary"></strong>
+            <span id="careerRebirthSummary"></span>
+          </div>
+        </div>
+        <h3>Player</h3>
+        <div id="coreUpgradeList" class="upgradeList"></div>
+        <h3>Shot Types</h3>
+        <div id="shotUpgradeList" class="upgradeList"></div>
+        <h3>Skill Moves</h3>
+        <div id="skillUpgradeList" class="upgradeList"></div>
+        <div class="options">
+          <button id="rebirthButton" class="rebirthButton" onclick="rebirth()" hidden>REBIRTH</button>
+          <button class="secondary" onclick="hideUpgradeMenu()">Back</button>
+        </div>
+      </div>
+      <div id="formationSetup" hidden>
+        <p>90-minute match (about 3 real minutes), with varying crowd attendance, 45-minute halves, offside, throw-ins, corners, goal kicks, and a mercy rule at a five-goal lead.</p>
+        <p class="teamRatingNotice">Original arcade ratings affect pace, attack, passing, and defending. They are not FIFA/EA data.</p>
+        <div class="teamChoice">
+          <label for="ownClub">Your club</label>
+          <select id="ownClub"></select>
+          <div id="ownClubRatings" class="clubRatings" aria-live="polite"></div>
+        </div>
+        <div class="teamChoice">
+          <label for="opponentClub">Opponent club</label>
+          <select id="opponentClub"></select>
+          <div id="opponentClubRatings" class="clubRatings" aria-live="polite"></div>
+        </div>
+        <div class="formationChoice">
+          <label for="teamFormation">Your team</label>
+          <select id="teamFormation">
+            <option>4-3-3</option>
+            <option>4-4-2</option>
+            <option>3-5-2</option>
+            <option>4-2-3-1</option>
+          </select>
+        </div>
+        <div class="formationChoice">
+          <label for="opponentFormation">Opposition</label>
+          <select id="opponentFormation">
+            <option>4-4-2</option>
+            <option>4-3-3</option>
+            <option>3-5-2</option>
+            <option>4-2-3-1</option>
+          </select>
+        </div>
+        <div class="options">
+          <button class="secondary" onclick="hideFormationSetup()">Back</button>
+          <button onclick="startConfiguredMatch()">Start Match</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="shotBadge" class="shotBadge" role="img" aria-label="Current shot: Normal shot" data-type="0">
+    <span id="shotBadgeIcon" class="shotBadgeIcon" aria-hidden="true"></span>
+    <span id="shotBadgeName" class="shotBadgeName">NORMAL</span>
+  </div>
+
+  <div id="hud" class="p">
+    <div class="hudHeader">
+      <span class="hudMark" aria-hidden="true">SS</span>
+      <strong class="hudBrand">SKILL STRIKER</strong>
+      <span id="gameModeBadge" class="modeBadge">FREEPLAY</span>
+    </div>
+    <div class="scoreRow">
+      <span class="scoreTeamLabel">YOU</span>
+      <b id="sc">0</b>
+      <span id="opponentScoreLine" hidden><i>—</i><b id="oppSc">0</b></span>
+      <span id="matchClockLine" hidden><b id="matchClock">0′</b></span>
+    </div>
+    <div class="hudShot"><span>SHOT</span><b id="st">Normal shot</b></div>
+    <span id="matchAttendance" hidden></span>
+    <div id="clubMatchup" class="clubMatchup" hidden><b id="ownClubName"></b><span>vs</span><b id="opponentClubName"></b></div>
+    <span id="spd">&nbsp;</span>
+    <div id="pw"><div id="pwi"></div></div>
+    <div id="staminaMeter"><span>SPRINT STAMINA</span><div><i id="staminaFill"></i></div></div>
+  </div>
+
+  <div id="help" class="p">
+    <b>Controls</b><br>
+    WASD move · Shift sprint · K jump/head · P pass / ask for ball<br>
+    F timed tackle · J slide tackle (match; risky from behind) · H sombrero<br>
+    Click game to capture mouse: aim + camera height<br>
+    Low camera = lofted shots, high camera = low shots<br>
+    Q/E also turn camera<br>
+    Hold Space: charge, release: shoot<br>
+    1: Normal shot · 2–7: special shot types · 8: hidden type when unlocked · Z X C V B G H: skills · F tackle · P passes in match/Freeplay or requests a teammate pass<br>
+    Unupgraded shots (except Power) make you slip · R: reset ball · T: bring ball to you (Freeplay) · overcharge after full power = danger shot
+  </div>
+
+  <div id="btns" class="p">
+    <div class="row" id="shots"></div>
+    <div class="row" id="skills"></div>
+    <div class="row">
+      <button id="tackleBtn">F Tackle</button>
+      <button id="bringBallBtn">T Bring Ball</button>
+    </div>
+  </div>
+
+  <button id="passButton" type="button" class="passButton" hidden>P · Pass</button>
+  <button id="slideTackleBtn" type="button" class="slideTackleButton" hidden>J · Slide Tackle</button>
+
+  <div id="practiceToolbar" class="practiceToolbar" hidden>
+    <strong>FREEPLAY PRACTICE</strong>
+    <small id="practiceInstructions">Press I to enter placement mode. Select gear, then click the pitch to place or an item to move it. Equipment deflects the ball.</small>
+    <div class="practiceItemButtons">
+      <button type="button" data-practice-item="cone">Cone</button>
+      <button type="button" data-practice-item="mannequin">Mannequin</button>
+      <button type="button" data-practice-item="rebound">Rebound board</button>
+      <button type="button" data-practice-item="goal">Practice goal</button>
+    </div>
+    <div class="practiceItemActions">
+      <button id="rotatePracticeItem" type="button">Rotate 45°</button>
+      <button id="clearPracticeItems" type="button">Clear gear</button>
+      <button id="finishPracticeEditing" type="button">Done · I</button>
+      <span id="practiceItemCount">0 placed</span>
+    </div>
+  </div>
+
+  <div id="pauseOverlay" class="pauseOverlay" hidden>
+    <div class="pauseCard" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <p class="pauseEyebrow">MATCH PAUSED</p>
+      <h2 id="pauseTitle">TAKE A BREATHER</h2>
+      <p>Your match is waiting. Pick up where you left off when you’re ready.</p>
+      <div class="pauseActions">
+        <button type="button" onclick="resumeGame()">RESUME MATCH</button>
+        <button type="button" class="secondary" onclick="quitToTitle()">LEAVE MATCH</button>
+      </div>
+      <small>Press ESC to resume</small>
+    </div>
+  </div>
+
+  <div id="rewardWheelOverlay" class="rewardWheelOverlay" hidden>
+    <div class="rewardWheelCard">
+      <p class="wheelEyebrow">MATCH WIN</p>
+      <h2>Spin for tokens</h2>
+      <div class="wheelFrame">
+        <span class="wheelPointer" aria-hidden="true"></span>
+        <div id="tokenWheel" class="tokenWheel"></div>
+      </div>
+      <p id="wheelResult" aria-live="polite">Spinning…</p>
+      <button id="continueAfterWin" onclick="continueAfterReward()" hidden>View Match Rewards</button>
+    </div>
+  </div>
+
+  <div id="postMatchSummaryOverlay" class="postMatchOverlay" hidden>
+    <div class="postMatchCard" role="dialog" aria-modal="true" aria-labelledby="postMatchHeadline">
+      <p class="wheelEyebrow">MATCH REWARDS</p>
+      <h2 id="postMatchHeadline">FULL TIME</h2>
+      <p id="postMatchScore" class="postMatchScore"></p>
+      <div id="postMatchRewardLines" class="postMatchRewardLines"></div>
+      <div class="postMatchTotalRow"><strong>Total earned</strong><strong id="postMatchTotal"></strong></div>
+      <p id="postMatchBalance" class="postMatchBalance"></p>
+      <button onclick="closePostMatchSummary()">Back to Menu</button>
+    </div>
+  </div>
+
+  <div id="msg" aria-live="polite"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="scene.js"></script>
+  <script src="upgrades.js"></script>
+  <script src="modes.js"></script>
+  <script src="player.js"></script>
+  <script src="bots.js"></script>
+  <script src="match.js"></script>
+  <script src="ball.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
